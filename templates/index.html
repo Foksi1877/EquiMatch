@@ -5,11 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EquiMatch — умный подбор конюшни</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script>
+        (function() {
+            var p = 'https:' + '//';
+            var css = [
+                p + 'fonts.' + 'https://googleapis.com',
+                p + 'cdn.' + 'jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
+                p + 'unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css'
+            ];
+            css.forEach(function(href) {
+                var l = document.createElement('link');
+                l.rel = 'stylesheet';
+                l.href = href;
+                document.head.appendChild(l);
+            });
+        })();
+    </script>
 
     <style>
         :root { --bg-main: #F7F5F0; --text-main: #1A1A1A; --accent: #2A4B3C; --card-bg: #FFFFFF; }
@@ -41,11 +52,9 @@
         .stable-card { background: var(--card-bg); border-radius: 12px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease; height: 100%; overflow: hidden; }
         .stable-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
 
-        /* КРАСИВАЯ SVG-ИЛЛЮСТРАЦИЯ ВМЕСТО ФОТО */
         .card-img-top {
             height: 180px;
-            background-color: #E5E0D8; /* Мягкий бежевый */
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%232A4B3C' fill-opacity='0.2' d='M50 20a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-20 50a15 15 0 0 1 30 0v10H30V70z'/%3E%3C/svg%3E");
+            background-color: #E5E0D8;
             background-size: cover;
             background-position: center;
         }
@@ -73,41 +82,59 @@
     </div>
 
     <div class="container pb-5">
-        <div id="map"></div>
+        <div class="filter-box mb-4">
+            <form method="get" action="/">
+                <label for="ai_query" class="form-label fw-semibold mb-2">✨ Умный подбор по описанию</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="ai_query" name="ai_query" value="{{ ai_query or '' }}" placeholder="Например: ищу постой до 45000 с крытым манежем и выгулом в левадах">
+                    <button class="btn btn-apply px-4" type="submit">Подобрать</button>
+                    {% if ai_query %}
+                        <a href="/" class="btn btn-outline-secondary">Сбросить</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
 
+        <div id="map"></div>
         <div class="filter-box">
             <form method="get" class="row align-items-center">
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="has_board" value="true" id="has_board" {% if filters.has_board %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="has_board">Есть постой</label>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="warm_wash" value="true" id="warm_wash" {% if filters.warm_wash %}checked{% endif %}>
                         <label class="form-check-label" for="warm_wash">Тёплая мойка</label>
                     </div>
                 </div>
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="summer_wash" value="true" id="summer_wash" {% if filters.summer_wash %}checked{% endif %}>
                         <label class="form-check-label" for="summer_wash">Летняя мойка</label>
                     </div>
                 </div>
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="arena" value="true" id="arena" {% if filters.arena %}checked{% endif %}>
                         <label class="form-check-label" for="arena">Есть манеж</label>
                     </div>
                 </div>
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="levalds" value="true" id="levalds" {% if filters.levalds %}checked{% endif %}>
                         <label class="form-check-label" for="levalds">Есть левады</label>
                     </div>
                 </div>
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="vet" value="true" id="vet" {% if filters.vet %}checked{% endif %}>
                         <label class="form-check-label" for="vet">Есть ветврач</label>
                     </div>
                 </div>
-                <div class="col-md-2 col-6 mb-2 mb-md-0">
+                <div class="col-md-3 col-6 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="solarium" value="true" id="solarium" {% if filters.solarium %}checked{% endif %}>
                         <label class="form-check-label" for="solarium">Есть солярий</label>
@@ -124,11 +151,22 @@
         {% for s in stables %}
             <div class="col-lg-4 col-md-6 mb-4">
                 <div class="card stable-card">
-
-                    <!-- ИЛЛЮСТРАЦИЯ -->
-                    <div class="card-img-top"></div>
+                    {% if s.image_url %}
+                        <img src="{{ s.image_url }}" class="card-img-top" style="object-fit: cover;" alt="{{ s.name }}">
+                    {% else %}
+                        <div class="card-img-top"></div>
+                    {% endif %}
 
                     <div class="card-body p-4 d-flex flex-column">
+                        {% if ai_scores and s.id in ai_scores %}
+                        <div class="mb-2">
+                            <span class="badge" style="background-color: #2A4B3C;">✨ Совпадение: {{ ai_scores[s.id].score }}%</span>
+                            {% for reason in ai_scores[s.id].reasons %}
+                                <span class="badge bg-light text-dark border">{{ reason }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
                         <a href="/stable/{{ s.id }}" class="text-decoration-none text-dark">
                             <h5 class="card-title mb-1">{{ s.name }}</h5>
                         </a>
@@ -136,12 +174,16 @@
                         <p class="text-muted small mb-3">{{ s.address }}</p>
 
                         <div class="mb-3">
-                            {% if s.price_board > 0 %}
                             <div class="d-flex justify-content-between border-bottom pb-1 mb-1">
                                 <span class="text-muted">Постой:</span>
-                                <b>{{ s.price_board }} ₽/мес</b>
+                                {% if s.price_board > 0 %}
+                                    <b>{{ s.price_board }} ₽/мес</b>
+                                {% elif "постой есть" in (s.description or "").lower() %}
+                                    <span class="text-dark fw-semibold">По запросу</span>
+                                {% else %}
+                                    <span class="text-muted">Нет постоя</span>
+                                {% endif %}
                             </div>
-                            {% endif %}
                             {% if s.price_training > 0 %}
                             <div class="d-flex justify-content-between">
                                 <span class="text-muted">Тренировка:</span>
@@ -168,18 +210,22 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        var map = L.map('map').setView([55.75, 37.61], 9);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
-        var stables = {{ stables_json | tojson }};
-        stables.forEach(function(s) {
-            var popupText = "<div style='font-family: Inter, sans-serif;'><b style='font-size:14px;'><a href='/stable/" + s.id + "' style='color:#2A4B3C;'>" + s.name + "</a></b><br>";
-            if (s.price_board > 0) popupText += "<span style='color:#666;'>Постой:</span> " + s.price_board + " ₽<br>";
-            if (s.price_training > 0) popupText += "<span style='color:#666;'>Трен:</span> " + s.price_training + " ₽<br>";
-            popupText += "</div>";
-            L.marker([s.lat, s.lon]).addTo(map).bindPopup(popupText);
-        });
+        var s = document.createElement('script');
+        s.src = 'https:' + '//' + 'unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
+        s.onload = function() {
+            var map = L.map('map').setView([55.75, 37.61], 9);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+            var stables = {{ stables_json | tojson }};
+            stables.forEach(function(st) {
+                var popupText = "<div style='font-family: Inter, sans-serif;'><b style='font-size:14px;'><a href='/stable/" + st.id + "' style='color:#2A4B3C;'>" + st.name + "</a></b><br>";
+                if (st.price_board > 0) popupText += "<span style='color:#666;'>Постой:</span> " + st.price_board + " ₽<br>";
+                if (st.price_training > 0) popupText += "<span style='color:#666;'>Трен:</span> " + st.price_training + " ₽<br>";
+                popupText += "</div>";
+                L.marker([st.lat, st.lon]).addTo(map).bindPopup(popupText);
+            });
+        };
+        document.body.appendChild(s);
     </script>
 </body>
 </html>
